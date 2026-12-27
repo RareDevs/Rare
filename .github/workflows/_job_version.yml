@@ -22,6 +22,7 @@ jobs:
     name: Version
     runs-on: ubuntu-slim
     outputs:
+      tag_notes: ${{ steps.describe.outputs.tag_notes }}
       tag_abbrev: ${{ steps.describe.outputs.tag_abbrev }}
       tag_offset: ${{ steps.describe.outputs.tag_offset }}
       sha_short: ${{ steps.describe.outputs.sha_short }}
@@ -37,6 +38,8 @@ jobs:
       shell: bash
       run: |
         git fetch origin +refs/tags/*:refs/tags/*
+        tag_notes=$(git tag --sort=v:refname | tail -1)
+        echo "tag_notes=$tag_notes" >> $GITHUB_OUTPUT
         tag_abbrev=$(git tag --sort=v:refname | grep -oE "(^[0-9]+\.[0-9]+(.[0-9]+)?)$" | tail -1)
         echo "tag_abbrev=$tag_abbrev" >> $GITHUB_OUTPUT
         echo "tag_offset=$(git rev-list $tag_abbrev..HEAD --count)" >> $GITHUB_OUTPUT
@@ -57,12 +60,11 @@ jobs:
         --repo "${{ github.server_url }}/${{ github.repository }}"
         release create
         "${{ needs.version.outputs.tag_abbrev }}.${{ needs.version.outputs.tag_offset }}"
-        --prerelease
         --latest=true
         --target main
         --title "Pre-release ${{ needs.version.outputs.tag_abbrev }}.${{ needs.version.outputs.tag_offset }}"
         --generate-notes
-        --notes-start-tag "${{ needs.version.outputs.tag_abbrev }}"
+        --notes-start-tag "${{ needs.version.outputs.tag_notes }}"
         --discussion-category "Releases"
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
