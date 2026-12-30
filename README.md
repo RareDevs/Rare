@@ -105,7 +105,7 @@ Alternatively, you can install using `pip`/`pipx` or from source.
 
 
 ### Latest development version
-In the [actions](https://github.com/RareDevs/Rare/actions/workflows/snapshot.yml) tab you can find packages for the latest commits.
+Open a successful [Artifacts workflow run](https://github.com/RareDevs/Rare/actions/workflows/artifacts.yml) to find development packages.
 
 **Note**: They might be unstable and likely broken.
 
